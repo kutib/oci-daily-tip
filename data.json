@@ -1,0 +1,225 @@
+[
+  {
+    "date": "2026-12-18",
+    "headline": "Taking an organization to OCI: govern the agents, design for two regions, and plan addressing before scale forces your hand",
+    "theme": "Foundations for an enterprise move to Oracle Cloud Infrastructure",
+    "tips": [
+      {
+        "action": "This week, inventory every agent, tool, and MCP server already in use or in flight, with an owner and data classification for each — that list becomes your first AI Registry intake queue.",
+        "category": "enterprise-ai",
+        "diagram": {
+          "caption": "Agent Hub is the front door, AI Registry the control plane; private agents stay in your tenancy.",
+          "center": {
+            "label": "Agent Hub + AI Registry",
+            "sub": "discover · register · control access"
+          },
+          "spokes": [
+            {
+              "label": "Agents",
+              "sub": "AIDP · Agent Hub · external"
+            },
+            {
+              "label": "Tools & MCP servers",
+              "sub": "registered, owned"
+            },
+            {
+              "label": "Credentials",
+              "sub": "stored in the registry"
+            },
+            {
+              "label": "Private Agent Factory",
+              "sub": "agents, memory, models in your tenancy"
+            }
+          ],
+          "title": "Agent Hub and AI Registry govern agents; Private Agent Factory runs inside your tenancy",
+          "type": "hub"
+        },
+        "source": {
+          "alsoUrl": "https://docs.oracle.com/en/cloud/paas/ai-data-platform/aidwn/whats-new-oracle-ai-data-platform.pdf",
+          "date": "2026-12-09",
+          "name": "Oracle AI Data Platform — What's New (17 Nov 2026) and Private Agent Factory 26.10 (9 Dec 2026)",
+          "url": "https://blogs.oracle.com/database/private-ai-agents-end-to-end-new-ways-to-get-deploy-and-scale-oracle-private-agent-factory"
+        },
+        "tags": [
+          "AI Registry",
+          "Agent Hub",
+          "AIDP",
+          "Private Agent Factory",
+          "MCP",
+          "agent governance"
+        ],
+        "tip": "Oracle AI Data Platform's AI Registry (documented 17 November 2026) inventories agents and MCP servers across AI Data Platform, Agent Hub, and external sources, stores their credentials, and controls who can see and use them; Agent Hub is the unified interface where users discover and interact with those approved agents and tools. For sensitive workloads, Oracle Private Agent Factory 26.10 (9 December 2026) lets you keep agent definitions, workflows, knowledge, and memory in Oracle AI Database in your own OCI tenancy or data center, and run supported open-weight models inside your environment. Treat the registry as the control plane and Agent Hub as the front door: nothing reaches business users unless it is registered, owned, and access-controlled.",
+        "title": "Register every agent before you scale any agent",
+        "whyItMatters": "Agent sprawl is the new shadow IT. Without a registry, every team ships its own agents, tools, and credentials with no owner, no access model, and no way to retire them — exactly the governance debt a chief architect will be asked to clean up later. Keeping private agents and their data inside your tenancy also answers the data-residency and prompt-leakage questions regulators and CISOs will ask first."
+      },
+      {
+        "action": "Pick your primary and DR region pair now, write down target RPO/RTO per workload tier, and list which replication mechanism covers each data store — then test the failover assumptions on paper with the app owners.",
+        "category": "architecture",
+        "diagram": {
+          "caption": "Availability domains survive data-center failure; only a second region survives region loss.",
+          "entry": "Users · FastConnect / DNS",
+          "left": {
+            "items": [
+              "ADs · fault domains",
+              "App tier",
+              "Data: DB · storage"
+            ],
+            "label": "Primary region"
+          },
+          "link": "OCI backbone · cross-region replication — set RPO / RTO per tier",
+          "right": {
+            "items": [
+              "ADs · fault domains",
+              "App tier (standby)",
+              "Replicated data"
+            ],
+            "label": "DR region"
+          },
+          "title": "Two-region design: primary and DR regions replicate over the OCI backbone",
+          "type": "regions"
+        },
+        "source": {
+          "date": "",
+          "name": "Oracle Cloud Infrastructure Blog — OCI's two-region strategy",
+          "url": "https://blogs.oracle.com/cloud-infrastructure/ocis-tworegion-strategy-resilient-solution"
+        },
+        "tags": [
+          "two-region",
+          "disaster recovery",
+          "multi-region",
+          "landing zone",
+          "RPO/RTO",
+          "data residency"
+        ],
+        "tip": "OCI is built as realms containing regions, regions containing availability domains, and availability domains partitioned into fault domains, with regions interconnected by Oracle's dedicated backbone for privately routed, consistent inter-region performance. Oracle's two-region strategy argues that only a multi-region architecture survives an entire region becoming unavailable — availability domains inside one region cannot. Use cross-region replication (Block Volume, Object Storage, File Storage, Data Guard/GoldenGate) and Full Stack Disaster Recovery orchestration as part of the initial design, not a later add-on.",
+        "title": "Design mission-critical workloads for two regions from day one",
+        "whyItMatters": "Retrofitting DR onto a single-region landing zone means reworking identity (home region), networking, data replication, and failover runbooks under pressure. Deciding the region pair early also forces the right conversations about RPO/RTO, data residency, and latency while they are still cheap to change."
+      },
+      {
+        "action": "Audit your VCN CIDR plan against a 3-year growth model (regions, clusters, hybrid links); flag any range that would exhaust or overlap, and pilot one IPv6-only subnet with a supported workload.",
+        "category": "compute-networking",
+        "diagram": {
+          "caption": "IPv6-only subnets with Service Gateway access and dual-stack management APIs.",
+          "steps": [
+            {
+              "label": "VCN",
+              "sub": "IPv6-only subnet"
+            },
+            {
+              "label": "Compute",
+              "sub": "IPv6-only instances"
+            },
+            {
+              "label": "Service Gateway",
+              "sub": "private to Oracle Services Network"
+            },
+            {
+              "label": "Dual-stack APIs",
+              "sub": "compute · network · storage · GenAI"
+            }
+          ],
+          "title": "IPv6-only subnet in a VCN reaching compute, Oracle services, and dual-stack APIs",
+          "type": "flow"
+        },
+        "source": {
+          "date": "",
+          "name": "Oracle Cloud Infrastructure Blog — OCI Launches IPv6-Only Subnet Support",
+          "url": "https://blogs.oracle.com/cloud-infrastructure/oci-ipv6-only-subnet-support-launch"
+        },
+        "tags": [
+          "IPv6",
+          "VCN",
+          "networking",
+          "landing zone",
+          "IP addressing",
+          "dual-stack"
+        ],
+        "tip": "OCI has announced general availability of IPv6-only subnet support in VCNs, in all commercial regions where IPv6 and the supported services are GA, with expanded IPv6 support across compute, storage, load balancing, observability, and key management APIs via dual-stack endpoints. IPv6's larger address space reduces IPv4 NAT and address-exhaustion problems that bite when hybrid and multicloud private architectures grow. Check per-service and per-region IPv6 support before committing a workload, and use the dual-stack endpoint naming and SDK/CLI/Terraform settings for a gradual transition.",
+        "title": "Plan IP addressing for enterprise scale — IPv6-only subnets are GA",
+        "whyItMatters": "Address exhaustion is a silent landing-zone failure: overlapping or undersized IPv4 CIDRs discovered during a merger, a new region, or a big Kubernetes rollout are expensive to renumber. Deciding the IPv4/IPv6 strategy during network design is far cheaper than retrofitting it at enterprise scale."
+      },
+      {
+        "action": "Write a one-page cluster strategy: which workload classes get large shared clusters vs isolated clusters, and the node-count threshold that triggers the >5,000-node readiness checklist.",
+        "category": "other-services",
+        "diagram": {
+          "bars": [
+            {
+              "display": "5,000 worker nodes",
+              "label": "Large cluster today",
+              "value": 5000
+            },
+            {
+              "display": "20,000 worker nodes, one control boundary",
+              "label": "OKE maximum",
+              "value": 20000
+            }
+          ],
+          "caption": "Bigger clusters improve utilization — and concentrate blast radius. Policy decides.",
+          "gate": "Above 5,000: Enhanced cluster · Kubernetes 1.36+ · KMS V2 · quotas & capacity review",
+          "title": "OKE cluster scale from 5,000 to 20,000 worker nodes, with a readiness gate above 5,000",
+          "type": "scale"
+        },
+        "source": {
+          "date": "",
+          "name": "Oracle Cloud Infrastructure Blog — OKE Now Supports Clusters with up to 20,000 Worker Nodes",
+          "url": "https://blogs.oracle.com/cloud-infrastructure/oke-now-supports-clusters-with-up-to-20000-nodes"
+        },
+        "tags": [
+          "OKE",
+          "Kubernetes",
+          "GPU",
+          "cluster strategy",
+          "blast radius",
+          "capacity planning"
+        ],
+        "tip": "Oracle Kubernetes Engine now supports clusters with up to 20,000 worker nodes under a single control boundary, aimed at large AI/ML, GPU, batch, and distributed data-processing pools that benefit from one scheduler and one capacity pool. Above 5,000 nodes there are hard requirements — Enhanced clusters, Kubernetes 1.36 or later, KMS V2 — plus early engagement with your Oracle account team and reviews of CNI/IP planning, add-ons, image-pull behavior, observability, and service limits/quotas/capacity. Oracle itself notes multi-cluster remains better when you need isolation, blast-radius control, regional separation, or independent upgrade cadence.",
+        "title": "OKE clusters can reach 20,000 nodes — but bigger is a design decision, not a default",
+        "whyItMatters": "Fewer, larger clusters improve utilization of expensive GPU/CPU capacity and simplify scheduling, but they concentrate blast radius and upgrade risk. The architect's job is to set cluster-boundary policy per workload class before platform teams default to either extreme."
+      },
+      {
+        "action": "Model three consumption ramps (slow/base/fast) against the proposed commitment and expiry, and get the eligible-services list in writing before signing.",
+        "category": "oci-news",
+        "diagram": {
+          "caption": "One commitment, many eligible services — size it to the realistic migration ramp.",
+          "consumers": [
+            {
+              "label": "OCI",
+              "sub": "compute · network · storage"
+            },
+            {
+              "label": "Oracle AI Database"
+            },
+            {
+              "label": "Fusion & industry apps"
+            },
+            {
+              "label": "Marketplace",
+              "sub": "eligible partner offerings"
+            }
+          ],
+          "pool": {
+            "label": "Oracle Cloud Universal Credits",
+            "sub": "one contract · pricing agreed up front"
+          },
+          "title": "One Oracle Cloud Universal Credits commitment drawn down across OCI, AI Database, Fusion, and Marketplace",
+          "type": "pool"
+        },
+        "source": {
+          "date": "2026-12-15",
+          "name": "Oracle News — Oracle Introduces Oracle Cloud Universal Credits (15 Dec 2026)",
+          "url": "https://www.oracle.com/news/announcement/oracle-introduces-oracle-cloud-universal-credits-to-help-customers-accelerate-ai-adoption-2026-12-15/"
+        },
+        "tags": [
+          "Universal Credits",
+          "procurement",
+          "FinOps",
+          "commitment",
+          "Marketplace"
+        ],
+        "tip": "On 15 December 2026 Oracle introduced Oracle Cloud Universal Credits, a single purchasing model and contract with pricing agreed up front, usable across eligible OCI services including Oracle AI Database, Fusion Cloud and industry applications, and Oracle Marketplace purchases. It is available globally and is aimed at reducing separate contracts and approval cycles as priorities change. Eligibility and terms are per agreement, so confirm which services are eligible in your contract before planning consumption against it.",
+        "title": "Oracle Cloud Universal Credits: one commitment across OCI, AI Database, Fusion, and Marketplace",
+        "whyItMatters": "Commercial flexibility cuts both ways: a single commitment lets you shift spend between infrastructure, database, and applications as the migration evolves, but an oversized or expiring commitment turns flexibility into sunk cost. Architects should size the commitment to the realistic migration ramp, not the optimistic one."
+      }
+    ]
+  }
+]
