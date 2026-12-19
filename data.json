@@ -1,5 +1,234 @@
 [
   {
+    "date": "2026-12-19",
+    "headline": "Compose agents from a registry, rehearse region loss, and wire security events to your SOC",
+    "theme": "Day two of the landing-zone curriculum: reuse governed agents and tools in AIDP, prove cross-region recovery with drills, understand the fabric under AI scale, stream database security events to the SIEM, and read Oracle's Q2 signal for capacity planning.",
+    "tips": [
+      {
+        "category": "enterprise-ai",
+        "title": "In AIDP Visual Builder, compose from the AI Registry — don't rebuild agents and MCP tools",
+        "tip": "Oracle's AI Data Platform (AIDP) What's New for 18 December 2026 says Visual Builder can now browse registered agents and registered MCP servers in AI Registry and add them to the canvas, connecting a registered agent to a supervisor or executor agent and selecting which MCP tools your agent may use. The same update adds Local Agent and External Agent nodes, so you can reuse an AIDP agent from the same workspace or call a third-party agent through its A2A endpoint. Treat the Registry as your governed catalogue: register once, authenticate the MCP service, then compose.",
+        "whyItMatters": "Enterprises moving to OCI will accumulate agents faster than they can govern them. Composing from a registry — rather than copy-pasting prompts and tool credentials into every new agent — keeps ownership, tool selection, and authentication in one auditable place, and A2A nodes let external agents join without pretending they are native.",
+        "action": "Pick one production-bound agent and rebuild it in Visual Builder using only Registry-registered agents/MCP servers; list any tool you had to wire ad hoc and register it (with an owner) before go-live.",
+        "tags": [
+          "AIDP",
+          "AI Registry",
+          "Visual Builder",
+          "MCP",
+          "A2A",
+          "agent governance"
+        ],
+        "source": {
+          "name": "Oracle Docs — What's New in Oracle AI Data Platform",
+          "url": "https://docs.oracle.com/en/cloud/paas/ai-data-platform/aidwn/whats-new-oracle-ai-data-platform.pdf",
+          "date": "2026-12-18"
+        },
+        "diagram": {
+          "type": "hub",
+          "title": "Compose agents from AI Registry",
+          "caption": "Registered agents and MCP servers are added to the Visual Builder canvas; local and external (A2A) agents join the same composition.",
+          "center": {
+            "label": "Visual Builder canvas",
+            "sub": "supervisor / executor"
+          },
+          "spokes": [
+            {
+              "label": "AI Registry agents",
+              "sub": "browse and add"
+            },
+            {
+              "label": "AI Registry MCP servers",
+              "sub": "select tools, authenticate"
+            },
+            {
+              "label": "Local Agent node",
+              "sub": "same workspace"
+            },
+            {
+              "label": "External Agent node",
+              "sub": "third-party A2A endpoint"
+            }
+          ]
+        }
+      },
+      {
+        "category": "architecture",
+        "title": "A warm standby you have never drilled is a hypothesis — rehearse cross-region recovery",
+        "tip": "Oracle's December 2026 Container Services newsletter recaps three cross-region recovery guides built on one question: if your primary region goes offline, what must already be ready in another region? For Kubernetes, cross-region recovery for OKE with OCI Full Stack Disaster Recovery prepares a warm standby cluster and runs a drill verifying that namespaces restore, container images are available, and persistent volumes attach. The Container Instances and Functions guides make the same point for images, data replication, traffic switch-over, and reconnecting API Gateway routes or event rules.",
+        "whyItMatters": "Multi-region architecture fails in the seams — missing images, unattached volumes, stale routes — not in the diagram. Architects should budget for the standby's data, image, and ingress readiness and prove it with drills, instead of discovering gaps during a real regional outage.",
+        "action": "Schedule a recovery drill for one tier-1 workload: restore into the standby region and verify namespaces, image availability, volume attach, and the traffic switch — record timings and every manual fix as backlog items.",
+        "tags": [
+          "multi-region",
+          "disaster recovery",
+          "OKE",
+          "Full Stack DR",
+          "warm standby",
+          "drills"
+        ],
+        "source": {
+          "name": "Oracle Cloud Infrastructure Blog — OCI Container Services Newsletter: December 2026",
+          "url": "https://blogs.oracle.com/cloud-infrastructure/container-services-newsletter-december-2026",
+          "date": "December 2026"
+        },
+        "diagram": {
+          "type": "regions",
+          "title": "Warm standby, verified by drill",
+          "caption": "Readiness in the standby region — images, volumes, routes — is what the drill actually tests.",
+          "entry": "Traffic switch-over",
+          "link": "Drill verifies: namespaces restore · images available · volumes attach",
+          "left": {
+            "label": "Primary region",
+            "items": [
+              "OKE workloads",
+              "Container images",
+              "Persistent volumes"
+            ]
+          },
+          "right": {
+            "label": "Standby region",
+            "items": [
+              "Warm standby cluster",
+              "Same image versions",
+              "Replicated data"
+            ]
+          }
+        }
+      },
+      {
+        "category": "compute-networking",
+        "title": "Why OCI puts RDMA on the shared front-end fabric — and fairness in the SmartNIC",
+        "tip": "Oracle describes Acceleron High-Performance Fabric bringing RDMA — direct memory-to-memory transfer with minimal CPU involvement — onto OCI's shared front-end network, which also carries database, storage, SaaS, backbone, internet, and on-premises traffic. Because RDMA rate-based congestion control can overwhelm TCP's window-based control, Acceleron SmartNICs use hierarchical token buckets to track RDMA vs non-RDMA bandwidth, probabilistically marking ECN-capable packets (or dropping non-ECN ones) as tokens deplete, while letting either class borrow unused bandwidth. For GPU collectives, the OCCL plugin load-balances across queue pairs and fabric planes and fails over at port/NIC level without restarting the job.",
+        "whyItMatters": "At enterprise scale the network, not the instance shape, decides whether AI and database workloads keep predictable latency when they share infrastructure. Understanding where fairness and failover live — SmartNIC and collective-communications layer, not your application — tells architects which performance claims to test and which tuning knobs they no longer own.",
+        "action": "For your largest synchronized workload, ask how it behaves under a congested or failed path: run a job, inject a link/NIC failure in a test cluster, and confirm it continues via failover rather than restarting.",
+        "tags": [
+          "Acceleron",
+          "RDMA",
+          "SmartNIC",
+          "OCCL",
+          "multi-planar fabric",
+          "AI networking"
+        ],
+        "source": {
+          "name": "Oracle Cloud Infrastructure Blog — First Principles: Oracle Acceleron Networking for AI at Scale",
+          "url": "https://blogs.oracle.com/cloud-infrastructure/first-principles-networking-for-ai-scale",
+          "date": "October 2026"
+        },
+        "diagram": {
+          "type": "layers",
+          "title": "Fairness and failover in the fabric",
+          "caption": "Token buckets keep RDMA and TCP fair on the shared front-end; OCCL steers collectives around congestion and failures.",
+          "rows": [
+            {
+              "label": "AI collectives (OCCL plugin)",
+              "sub": "congestion-aware load balancing, port/NIC failover"
+            },
+            {
+              "label": "Acceleron SmartNIC",
+              "sub": "hierarchical token buckets, ECN marking"
+            },
+            {
+              "label": "Shared front-end fabric",
+              "sub": "RDMA + database, storage, internet, on-premises"
+            }
+          ]
+        }
+      },
+      {
+        "category": "other-services",
+        "title": "Stream Data Safe alerts to your SIEM in under a minute — via Events and Streaming, not polling",
+        "tip": "Oracle shows an end-to-end pipeline for Autonomous AI Database on Dedicated Exadata Infrastructure: Data Safe collects the unified audit trail and evaluates alert policies (failed admin logins, privilege and audit-policy changes), OCI Events turns alerts into structured events — Data Safe publishes 310 event types in 16 categories — and OCI Streaming buffers them for up to seven days so a forwarder can deliver to Splunk HEC or any JSON-over-HTTPS destination without loss during SIEM downtime. In Oracle's live test, audit records reached Data Safe 2–32 seconds after the statement, and alerts reached the SIEM in well under a minute. For ADB-D, Data Safe is included with the database subscription.",
+        "whyItMatters": "Database security events trapped in a cloud console do not help a SOC. Routing them through a durable stream with independent consumer groups lets the SIEM, a second archive, and paging rules each consume at their own pace — a pattern that generalizes to every OCI security signal an enterprise must centralize.",
+        "action": "Register one ADB-D target in Data Safe, enable the critical-activity and schema-change audit policies, and route com.oraclecloud.datasafe.* through an Events rule into a 168-hour-retention stream; fire a failed ADMIN login and time its arrival in your SIEM.",
+        "tags": [
+          "Data Safe",
+          "SIEM",
+          "OCI Events",
+          "OCI Streaming",
+          "Autonomous AI Database",
+          "security"
+        ],
+        "source": {
+          "name": "Oracle Autonomous AI Database Blog — Real-Time Database Security Events to Your SIEM with Oracle Data Safe",
+          "url": "https://blogs.oracle.com/autonomous-ai-database/real-time-database-security-events-from-autonomous-ai-database-on-dedicated-exadata-infrastructure-to-your-siem-with-oracle-data-safe",
+          "date": "October 2026"
+        },
+        "diagram": {
+          "type": "flow",
+          "title": "Data Safe to SIEM pipeline",
+          "caption": "One Events rule, one durable stream, many consumers — the stream absorbs SIEM downtime.",
+          "steps": [
+            {
+              "label": "Autonomous AI Database",
+              "sub": "unified audit trail"
+            },
+            {
+              "label": "Oracle Data Safe",
+              "sub": "alert policies"
+            },
+            {
+              "label": "OCI Events",
+              "sub": "structured events"
+            },
+            {
+              "label": "OCI Streaming",
+              "sub": "up to 7-day buffer"
+            },
+            {
+              "label": "Forwarder",
+              "sub": "commit after SIEM accepts"
+            },
+            {
+              "label": "SIEM",
+              "sub": "Splunk HEC / HTTPS"
+            }
+          ]
+        }
+      },
+      {
+        "category": "oci-news",
+        "title": "Oracle Q2 FY27: cloud infrastructure revenue up 146% — plan capacity like demand is real",
+        "tip": "Oracle reported Q2 FY27 results on 14 December 2026: total revenue up 38% to $22.1 billion, total cloud revenue up 80% to $14.3 billion, and cloud infrastructure (IaaS) revenue up 146% to $10.0 billion, with remaining performance obligations of $638 billion after signing $42 billion of new cloud infrastructure contracts in the quarter. Oracle also announced completion of its gigawatt-scale AI datacenter campus in Abilene, Texas, ahead of schedule. These are reported results and company statements, not guarantees of capacity in any specific region.",
+        "whyItMatters": "For an organization moving to OCI, this is a capacity-planning signal: demand and contracted backlog are growing far faster than typical enterprise migration timelines. Architects should secure capacity reservations and region choices early for GPU and scarce shapes, and treat 'we will scale when we need it' as a risk to price, not an assumption.",
+        "action": "List the shapes and regions your first two migration waves need, check current capacity/limits in your tenancy, and raise limit increases or reservations now — before the business case depends on them.",
+        "tags": [
+          "Oracle earnings",
+          "Q2 FY27",
+          "cloud infrastructure",
+          "capacity planning",
+          "RPO"
+        ],
+        "source": {
+          "name": "Oracle — Q2 FY27 earnings press release (14 Dec 2026)",
+          "url": "https://s23.q4cdn.com/440135859/files/content_files/2q27-pressrelease-December_FINAL.pdf",
+          "date": "2026-12-14"
+        },
+        "diagram": {
+          "type": "scale",
+          "title": "Q2 FY27 cloud growth (reported)",
+          "caption": "Reported Q2 FY27 figures; backlog (RPO) dwarfs a single quarter — secure scarce capacity early.",
+          "bars": [
+            {
+              "label": "Cloud infrastructure (IaaS)",
+              "value": 10.0,
+              "display": "$10.0B · +146% YoY"
+            },
+            {
+              "label": "Total cloud (IaaS + SaaS)",
+              "value": 14.3,
+              "display": "$14.3B · +80% YoY"
+            },
+            {
+              "label": "Total revenue",
+              "value": 22.1,
+              "display": "$22.1B · +38% YoY"
+            }
+          ],
+          "gate": "RPO $638B · $42B new cloud infra contracts signed in quarter"
+        }
+      }
+    ]
+  },
+  {
     "date": "2026-12-18",
     "headline": "Taking an organization to OCI: govern the agents, design for two regions, and plan addressing before scale forces your hand",
     "theme": "Foundations for an enterprise move to Oracle Cloud Infrastructure",
