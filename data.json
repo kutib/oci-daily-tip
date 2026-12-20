@@ -1,5 +1,229 @@
 [
   {
+    "date": "2026-12-20",
+    "headline": "Brief agents with evidence, test the landing zone's negative cases, and schedule the DRG upgrade before year-end",
+    "theme": "Day three of the landing-zone curriculum: structured context and guardrails for Enterprise AI, a CASF foundation validated by prohibited-action tests, the one-way enhanced DRG upgrade Oracle plans to complete for legacy DRGs by the end of 2026, per-process GoldenGate lag alarms, and Oracle AI Database@AWS expanding by physical zone.",
+    "tips": [
+      {
+        "category": "enterprise-ai",
+        "title": "Give agents a Context Pack — evidence, provenance, freshness, and a named validator",
+        "tip": "Oracle's December 2026 AI roundup introduces Context Packs, a design pattern that gives an agent a structured briefing for a decision: relevant evidence from multiple systems, where it came from, how current it is, and who can validate the recommendation — for example the current runbook, the open incident ticket, and a recent code change during an incident. The same edition notes the OCI Enterprise AI ApplyGuardrails API is now available in US Gov West (Phoenix) and US DoD West (Phoenix), with the application deciding whether flagged content is blocked or sent for review, and that supported Enterprise AI APIs (inference, service management, NL2SQL, Sandbox) now offer dual IPv6/IPv4 endpoints in commercial regions.",
+        "whyItMatters": "Architects moving an organization to OCI should treat agent context as a governed interface, not a prompt-stuffing exercise: provenance and freshness make recommendations auditable, a named validator keeps human judgment in the loop where policy requires it, and guardrails belong in the application's decision path — the API flags, your policy decides.",
+        "action": "For one agent use case, define its Context Pack schema (sources, provenance, freshness, validator) and its guardrail policy (block vs review) before connecting it to production data; check the model catalog by region/capability/lifecycle before writing integration code.",
+        "tags": [
+          "OCI Enterprise AI",
+          "Context Packs",
+          "ApplyGuardrails",
+          "agent governance",
+          "IPv6"
+        ],
+        "source": {
+          "name": "Oracle AI and Data Science Blog — What's New in Oracle AI? December 2026 Edition",
+          "url": "https://blogs.oracle.com/ai-and-datascience/whats-new-in-ai-december-2026",
+          "date": "December 2026"
+        },
+        "diagram": {
+          "type": "flow",
+          "title": "Context Pack briefing flow",
+          "caption": "Evidence is packaged with provenance, freshness, and a validator before the agent recommends; guardrails flag, application policy decides.",
+          "steps": [
+            {
+              "label": "Evidence sources",
+              "sub": "runbook · ticket · code change"
+            },
+            {
+              "label": "Context Pack",
+              "sub": "provenance · freshness · validator"
+            },
+            {
+              "label": "Agent recommendation",
+              "sub": "explains its basis"
+            },
+            {
+              "label": "Human review",
+              "sub": "when judgment is needed"
+            }
+          ]
+        }
+      },
+      {
+        "category": "architecture",
+        "title": "A landing zone is proven by its negative tests, not its resource list",
+        "tip": "Oracle's CASF (Cloud Architecture and Security Framework) walkthrough builds an OCI foundation in sequence — discovery, approved blueprint, compartments and least-privilege identity, networking, security baseline, repeatable automation, then operations — with an evidence-based exit gate at each stage. Two warnings anchor it: compartments scope resource management and policies but do not replace network segmentation, and a hub-and-spoke layout does not automatically force traffic through a firewall or isolate production from nonproduction — DRG route tables, route distributions, subnet routes, and security controls must implement that explicitly, validated in both directions.",
+        "whyItMatters": "Enterprises often declare a landing zone 'done' when resources exist. CASF's discipline — decision records with owner, test, and approver; one permitted and one prohibited task per role; prohibited flows verified blocked — is what makes the foundation safe to onboard tier-1 workloads onto, and it explicitly does not turn a deployment into compliance certification.",
+        "action": "For each landing-zone role, run and record one permitted and one prohibited task (e.g. nonproduction identity attempting a production deploy), and verify one prohibited network flow is blocked — file the audit events as your exit-gate evidence.",
+        "tags": [
+          "CASF",
+          "landing zone",
+          "compartments",
+          "least privilege",
+          "negative testing",
+          "governance"
+        ],
+        "source": {
+          "name": "Oracle Cloud Infrastructure Blog — CASF technical walkthrough for a secure OCI foundation",
+          "url": "https://blogs.oracle.com/cloud-infrastructure/cloud-architecture-security-framework",
+          "date": "December 2026"
+        },
+        "diagram": {
+          "type": "layers",
+          "title": "CASF foundation layers and exit gates",
+          "caption": "Each layer has a deliverable and evidence; compartments alone do not segment the network.",
+          "rows": [
+            {
+              "label": "Governance & identity",
+              "sub": "compartment model · federated access · MFA · tested least privilege"
+            },
+            {
+              "label": "Networking & security",
+              "sub": "documented traffic paths · private tiers · explicit rules"
+            },
+            {
+              "label": "Automation & operations",
+              "sub": "reusable provisioning · alarms · recovery evidence · runbook"
+            }
+          ]
+        }
+      },
+      {
+        "category": "compute-networking",
+        "title": "Legacy DRGs: Oracle plans to upgrade them all by end of 2026 — schedule yours as a network change",
+        "tip": "The enhanced DRG replaces the legacy single-VCN, default-routing model with programmable route tables (two autogenerated by default), route visibility and DRG metrics, multiple VCN attachments in a region (up to 300 local VCNs), and FastConnect/Site-to-Site VPN reachability to local and remote regions. The upgrade is automated but one-way — no rollback to legacy — and rolls attachment by attachment: BGP sessions and VPN tunnels may reset while their attachment updates, with up to 30 minutes per virtual-circuit/VPN attachment as a planning baseline (most on-premises attachments take 5–15 minutes), while RPC and VCN attachments upgrade without downtime.",
+        "whyItMatters": "With Oracle planning to upgrade all legacy DRGs by the end of 2026, the choice is between a change window you control and one imposed on you. Architects should inventory every attachment, capture expected reachability, and validate BGP failover and redundant paths first — the enhanced DRG improves the routing platform, it does not replace redundant-path design.",
+        "action": "Inventory every legacy DRG attachment (VCNs, FastConnect virtual circuits, VPNs, RPCs) this week, pick a maintenance window, pause concurrent network changes during the upgrade, and validate flows, BGP, tunnels, and the next Terraform plan afterward.",
+        "tags": [
+          "DRG",
+          "enhanced DRG",
+          "FastConnect",
+          "VPN",
+          "multi-VCN",
+          "network change"
+        ],
+        "source": {
+          "name": "Oracle CSS Delivery Blog — Why It May Be Time to Upgrade Your OCI Dynamic Routing Gateway",
+          "url": "https://blogs.oracle.com/css-delivery/why-it-may-be-time-to-upgrade-your-oci-dynamic-routing-gateway",
+          "date": "2026"
+        },
+        "diagram": {
+          "type": "hub",
+          "title": "Enhanced DRG as the connectivity hub",
+          "caption": "One enhanced DRG hubs many VCNs and hybrid links; the upgrade rolls attachment by attachment and cannot be rolled back.",
+          "center": {
+            "label": "Enhanced DRG",
+            "sub": "programmable route tables · metrics"
+          },
+          "spokes": [
+            {
+              "label": "Multiple VCNs",
+              "sub": "up to 300 local VCNs"
+            },
+            {
+              "label": "FastConnect",
+              "sub": "local + remote regions"
+            },
+            {
+              "label": "Site-to-Site VPN",
+              "sub": "tunnels reset during upgrade"
+            },
+            {
+              "label": "Remote peering",
+              "sub": "same or another tenancy"
+            }
+          ]
+        }
+      },
+      {
+        "category": "other-services",
+        "title": "Monitor GoldenGate per process: a healthy deployment can still hide a stalled Replicat",
+        "tip": "OCI GoldenGate publishes service metrics to OCI Monitoring — ExtractLag, ReplicatLag, ExtractStatus/ReplicatStatus (100% running, 0% stopped/abended), DeploymentHealth, HeartbeatLag, and CPU/memory utilization — and integrates with Alarms, Notifications, Events, and Logging. Oracle's walkthrough recommends alarms on individual processes rather than deployment health alone, combining GoldenGate lag widgets with source/target Autonomous AI Database CPU on one dashboard, and illustrates a ReplicatLag alarm (one-minute mean above 60 seconds sustained five minutes) while stressing that threshold is an example to tune to your freshness objective.",
+        "whyItMatters": "During a migration to OCI, replication lag is your data-freshness SLA made visible. Deployment-level health can look green while one flow silently falls behind; per-process lag and status alarms, correlated with target database load and lifecycle Events (active/inactive/failed/needs-attention), tell operators which flow broke and where to look first.",
+        "action": "For each production replication flow, create per-process Extract/Replicat status and lag alarms with thresholds derived from that flow's freshness requirement, split notifications per metric stream, and test the notification path to your operations team.",
+        "tags": [
+          "OCI GoldenGate",
+          "observability",
+          "replication lag",
+          "OCI Monitoring",
+          "alarms",
+          "migration"
+        ],
+        "source": {
+          "name": "Oracle Data Integration Blog — Monitoring OCI GoldenGate with Dashboards, Alarms, and Events",
+          "url": "https://blogs.oracle.com/dataintegration/monitoring-oci-goldengate-with-dashboards-alarms-and-events",
+          "date": "November 2026"
+        },
+        "diagram": {
+          "type": "flow",
+          "title": "Per-process lag alarming",
+          "caption": "Lag and status are measured per Extract/Replicat; sustained threshold breaches notify operations, lifecycle changes arrive via Events.",
+          "steps": [
+            {
+              "label": "Extract / Replicat",
+              "sub": "lag + status metrics"
+            },
+            {
+              "label": "OCI Monitoring",
+              "sub": "oci_goldengate namespace"
+            },
+            {
+              "label": "Alarm",
+              "sub": "sustained threshold breach"
+            },
+            {
+              "label": "Notifications + Events",
+              "sub": "ops topic · lifecycle states"
+            }
+          ]
+        }
+      },
+      {
+        "category": "oci-news",
+        "title": "Oracle AI Database@AWS keeps expanding by physical zone — check the zone, not just the region",
+        "tip": "Oracle's What's New for Oracle AI Database@AWS shows a steady December cadence: Autonomous AI Database Serverless reached the eus2-az1 physical zone of Europe (Spain) on 18 December 2026, select zones of Osaka, Sydney, and Canada Central (Montreal) on 11 December, and Seoul, Singapore, Tokyo, Ireland, and London on 7 December. On 10 December, subscription sharing grew to up to 200 grantee AWS accounts in the same AWS organization, and long-term retention backups to Amazon S3 via Recovery Service arrived for Exadata Database Service on Dedicated and Exascale Infrastructure, keeping operational and LTR backups in the same AWS region.",
+        "whyItMatters": "For enterprises standardizing on Oracle Database inside an AWS estate, availability is a physical-zone question: the region name alone does not tell you whether Autonomous Serverless can be created where your applications run, and subscription sharing plus in-region LTR backups change how platform teams structure accounts and retention across a large organization.",
+        "action": "If Oracle AI Database@AWS is on your roadmap, verify your target physical zones in the Regional Availability page, and decide your subscription-sharing and LTR-backup model before the first production database lands.",
+        "tags": [
+          "Oracle AI Database@AWS",
+          "multicloud",
+          "Autonomous AI Database Serverless",
+          "physical zones",
+          "subscription sharing"
+        ],
+        "source": {
+          "name": "Oracle Docs — What's New for Oracle AI Database@AWS",
+          "url": "https://docs.oracle.com/en-us/iaas/Content/database-at-aws/oaaws-whats-new.htm",
+          "date": "2026-12-18"
+        },
+        "diagram": {
+          "type": "hub",
+          "title": "December 2026 Oracle AI Database@AWS expansion",
+          "caption": "Serverless availability grows zone by zone; sharing and backup options widened in the same month.",
+          "center": {
+            "label": "Oracle AI Database@AWS",
+            "sub": "December 2026 updates"
+          },
+          "spokes": [
+            {
+              "label": "Spain (eus2-az1)",
+              "sub": "Autonomous Serverless · Dec 18"
+            },
+            {
+              "label": "Osaka · Sydney · Montreal",
+              "sub": "select zones · Dec 11"
+            },
+            {
+              "label": "Subscription sharing",
+              "sub": "up to 200 AWS accounts"
+            },
+            {
+              "label": "LTR backups to S3",
+              "sub": "same AWS region · Dec 10"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
     "date": "2026-12-19",
     "headline": "Compose agents from a registry, rehearse region loss, and wire security events to your SOC",
     "theme": "Day two of the landing-zone curriculum: reuse governed agents and tools in AIDP, prove cross-region recovery with drills, understand the fabric under AI scale, stream database security events to the SIEM, and read Oracle's Q2 signal for capacity planning.",
