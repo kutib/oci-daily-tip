@@ -1,5 +1,222 @@
 [
   {
+    "date": "2026-12-21",
+    "headline": "Keep agents private, give APIs one name across regions, and price inference by outcome",
+    "theme": "Day four of the landing-zone curriculum: Private Agent Factory 26.10 with reviewable Deep NL2SQL, customer-managed cross-region API Gateway recovery, CPU-first inference economics, denser Exadata X11MV consolidation, and expanded Oracle AI Database@Google Cloud management.",
+    "tips": [
+      {
+        "category": "enterprise-ai",
+        "title": "Private Agent Factory 26.10: validate the SQL before you trust the answer",
+        "tip": "Oracle AI Database Private Agent Factory 26.10 adds Deep NL2SQL over selected Oracle Database tables and views, where a Business Knowledge Graph supplies shared definitions, rules, and example SQL, and users can review the generated SQL. In Knowledge Workbench, experts pair representative questions with validated reference SQL and evaluate changes before publishing the graph. Agent definitions, workflows, knowledge, and memory can stay in Oracle AI Database, with deployment in your data center, OCI tenancy, or another supported cloud, and Oracle advises pinning a published 26.10 image tag across development, test, and production.",
+        "whyItMatters": "For enterprises, the hard part of NL2SQL is not fluency but governed meaning: 'late order' must resolve to one auditable definition. Keeping data, models, memory, and tools inside your perimeter, with reviewable SQL, turns an agent demo into a control point architects can approve.",
+        "action": "Pick one business question, publish its definition and validated reference SQL in the Knowledge Graph, and require generated-SQL review in test before any production rollout; pin the 26.10 image tag in every environment.",
+        "tags": [
+          "Private Agent Factory",
+          "Deep NL2SQL",
+          "Business Knowledge Graph",
+          "agent governance"
+        ],
+        "source": {
+          "name": "Oracle Database Blog — Private AI Agents, End to End: Oracle Private Agent Factory",
+          "url": "https://blogs.oracle.com/database/private-ai-agents-end-to-end-new-ways-to-get-deploy-and-scale-oracle-private-agent-factory",
+          "date": "December 9, 2026"
+        },
+        "diagram": {
+          "type": "flow",
+          "title": "Governed Deep NL2SQL flow",
+          "caption": "Shared definitions and validated examples precede generated SQL that users can review.",
+          "steps": [
+            {
+              "label": "Business question",
+              "sub": "natural language"
+            },
+            {
+              "label": "Knowledge Graph",
+              "sub": "definitions · rules · examples"
+            },
+            {
+              "label": "Generated SQL",
+              "sub": "reviewable"
+            },
+            {
+              "label": "Validated answer",
+              "sub": "publish after evaluation"
+            }
+          ]
+        }
+      },
+      {
+        "category": "architecture",
+        "title": "One API name, two regions: API Gateway recovery is customer-managed",
+        "tip": "Oracle's reference architecture runs two OCI API Gateways in different regions behind a single custom endpoint resolved through an OCI DNS zone. Both gateways run concurrently in an active-passive design, but only the primary receives traffic; if that region becomes unavailable, the DNS record is updated to route traffic to the secondary. Replication of gateway categories such as deployments, usage plans, and subscribers is customer-managed, so the secondary must be kept equivalent before it is needed.",
+        "whyItMatters": "A stable public API name hides regional failure from clients, but only if configuration parity is engineered, not assumed. Architects should treat gateway config as deployable code with the same promotion discipline as the services behind it.",
+        "action": "Inventory your API deployments, usage plans, and subscribers, automate their replication to the secondary region, and test a DNS switchover to the secondary gateway with production-like auth.",
+        "tags": [
+          "API Gateway",
+          "multi-region",
+          "DNS",
+          "active-passive",
+          "disaster recovery"
+        ],
+        "source": {
+          "name": "Oracle Documentation — Deploy a Disaster Recovery Solution for OCI API Gateway",
+          "url": "https://docs.oracle.com/en/solutions/deploy-data-rcvy-oci-api-gateway/index.html",
+          "date": "Oracle reference architecture, accessed December 2026"
+        },
+        "diagram": {
+          "type": "regions",
+          "title": "Active-passive API Gateway across regions",
+          "caption": "One custom endpoint; DNS moves traffic, configuration parity is your job.",
+          "entry": "api.example.com",
+          "link": "Customer-managed replication of deployments, plans, subscribers",
+          "left": {
+            "label": "Primary region",
+            "items": [
+              "API Gateway",
+              "Receives traffic"
+            ]
+          },
+          "right": {
+            "label": "Secondary region",
+            "items": [
+              "API Gateway",
+              "Ready, no traffic"
+            ]
+          }
+        }
+      },
+      {
+        "category": "compute-networking",
+        "title": "Price inference per successful outcome — and test CPU before defaulting to GPU",
+        "tip": "Oracle's inference-economy guidance defines cost per successful outcome as total cost to serve divided by outcomes meeting quality and SLO targets, counting model access, compute, data movement, operations, and recovery — not token price alone. It argues CPU inference deserves evaluation wherever requirements allow, citing OCI X12 Standard Acceleron Compute (Intel Xeon 6 with AMX) and OCI Ampere A4 Standard (Arm-based AmpereOne M), plus flexible shapes that size CPU and memory independently. NVIDIA Vera on OCI is described as announced plans, so do not design capacity around it as if generally available.",
+        "whyItMatters": "At enterprise scale, a cheaper token can still lose money if workflows multiply calls, retries, and tool use. Right-sizing compute per workload class — routine classification on CPU, demanding generation on GPU — is a FinOps and capacity decision architects own jointly.",
+        "action": "For one production AI workflow, measure cost per successful outcome at peak concurrency and tail latency, then benchmark a CPU shape against your current path before renewing GPU capacity.",
+        "tags": [
+          "inference economics",
+          "CPU inference",
+          "flexible shapes",
+          "X12",
+          "Ampere A4",
+          "FinOps"
+        ],
+        "source": {
+          "name": "Oracle Cloud Infrastructure Blog — The inference economy",
+          "url": "https://blogs.oracle.com/cloud-infrastructure/the-inference-economy-lower-cost",
+          "date": "November 19, 2026"
+        },
+        "diagram": {
+          "type": "flow",
+          "title": "Inference supply chain",
+          "caption": "Optimize the whole chain, not just the model call.",
+          "steps": [
+            {
+              "label": "Request",
+              "sub": "intent + SLO"
+            },
+            {
+              "label": "Context + route",
+              "sub": "right model, place"
+            },
+            {
+              "label": "Execute",
+              "sub": "CPU or GPU"
+            },
+            {
+              "label": "Validate",
+              "sub": "quality check"
+            },
+            {
+              "label": "Outcome",
+              "sub": "cost per success"
+            }
+          ]
+        }
+      },
+      {
+        "category": "other-services",
+        "title": "Exadata X11MV triples VM-cluster density — re-plan consolidation, don't just lift",
+        "tip": "Oracle's 2026 review says Exadata Cloud Infrastructure X11MV, released in OCI and leading clouds, supports up to 12 VMs per database server (1.5x the previous generation), up to 24 VM clusters per Exadata infrastructure (3x the prior limit), and up to 1.7 TB of allocated /u02 filesystem space per VM for Oracle AI Database homes (2x). Oracle positions this as consolidating significantly more databases on one Exadata without sacrificing isolation or operational control.",
+        "whyItMatters": "Density changes the migration math: fewer infrastructures can host more isolated estates, but blast radius, patching windows, and noisy-neighbor policy must be re-derived per VM cluster. Architects should re-run consolidation models instead of copying prior-generation layouts.",
+        "action": "Re-model one Exadata estate against X11MV limits (VMs per server, clusters per infrastructure, /u02 per VM) and document the isolation and maintenance boundaries before committing.",
+        "tags": [
+          "Exadata",
+          "X11MV",
+          "database consolidation",
+          "VM clusters"
+        ],
+        "source": {
+          "name": "Oracle Database Blog — 2026 Year in Review: Exadata and Base Database Service",
+          "url": "https://blogs.oracle.com/database/2026-year-in-review-exadata-database-service-and-base-database-service-key-announcements",
+          "date": "December 19, 2026"
+        },
+        "diagram": {
+          "type": "scale",
+          "title": "X11MV consolidation density",
+          "caption": "Higher ceilings per infrastructure; isolation design still required.",
+          "bars": [
+            {
+              "label": "VM clusters per infrastructure",
+              "value": 24,
+              "display": "up to 24 · 3x prior limit"
+            },
+            {
+              "label": "VMs per database server",
+              "value": 12,
+              "display": "up to 12 · 1.5x prior"
+            }
+          ],
+          "gate": "Re-plan isolation, patching, and blast radius per cluster"
+        }
+      },
+      {
+        "category": "oci-news",
+        "title": "Oracle AI Database@Google Cloud: more management from the OCI Console",
+        "tip": "Oracle's December 4, 2026 multicloud update expands Oracle AI Database@Google Cloud management: through Manage in OCI, Exadata Database Service on Dedicated Infrastructure can clone pluggable databases and configure long-term backup retention, while Base Database Service can scale storage and clone, start, and stop PDBs, with state communicated back to Google Cloud. When creating an Exadata VM cluster, customers can now also choose Exascale storage for VM file systems and backups in the Google Cloud Console, or retain local database server storage.",
+        "whyItMatters": "Multicloud database estates fail on operational seams, not placement. Knowing which console owns each operation — and that state syncs back — lets architects write runbooks that survive audits and on-call handoffs across clouds.",
+        "action": "Update your multicloud runbook: list PDB clone, backup-retention, and storage-scaling operations with their owning console, and verify state visibility in both consoles after a test change.",
+        "tags": [
+          "multicloud",
+          "Oracle AI Database@Google Cloud",
+          "Exadata",
+          "Base Database",
+          "operations"
+        ],
+        "source": {
+          "name": "Oracle Cloud Infrastructure Blog — Oracle Multicloud: What's News",
+          "url": "https://blogs.oracle.com/cloud-infrastructure/oracle-multicloud-whats-new-blog",
+          "date": "December 4, 2026"
+        },
+        "diagram": {
+          "type": "hub",
+          "title": "Two consoles, one database estate",
+          "caption": "Operations split across consoles; state is communicated back.",
+          "center": {
+            "label": "Oracle AI Database@Google Cloud",
+            "sub": "Exadata · Base Database"
+          },
+          "spokes": [
+            {
+              "label": "Manage in OCI",
+              "sub": "PDB clone · retention · scale"
+            },
+            {
+              "label": "Google Cloud Console",
+              "sub": "Exascale VM storage choice"
+            },
+            {
+              "label": "State sync",
+              "sub": "back to Google Cloud"
+            },
+            {
+              "label": "Runbook",
+              "sub": "owner per operation"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
     "date": "2026-12-20",
     "headline": "Brief agents with evidence, test the landing zone's negative cases, and schedule the DRG upgrade before year-end",
     "theme": "Day three of the landing-zone curriculum: structured context and guardrails for Enterprise AI, a CASF foundation validated by prohibited-action tests, the one-way enhanced DRG upgrade Oracle plans to complete for legacy DRGs by the end of 2026, per-process GoldenGate lag alarms, and Oracle AI Database@AWS expanding by physical zone.",
