@@ -1,5 +1,222 @@
 [
   {
+    "date": "2026-12-22",
+    "headline": "Ground agents in ontologies, choose the home region like it is permanent — because it is — and move committed capacity before you need it",
+    "theme": "Day five of the landing-zone curriculum: AIDP Deep Insights agents over enriched ontologies, the unchangeable home region that masters IAM, FastConnect redundancy you own, Object Storage tier economics with minimum-retention traps, and OCI Control Center capacity moves against demand signals.",
+    "tips": [
+      {
+        "category": "enterprise-ai",
+        "title": "AIDP Deep Insights: ground the agent in an ontology, then evaluate it with question sets",
+        "tip": "Oracle AI Data Platform's 7 December 2026 update adds Deep Insights agents: embedded agents that query data enriched through ontologies, which organize business concepts, their relationships, and their connections to enterprise data in your workspaces, cleaning and preparing that data for ingestion. You can customize the agents for specific insights, build question sets to evaluate the answers they provide, and share them by registering them in AI Registry. The same update adds lineage import for externally managed data (Preview) and association with an Oracle Analytics Cloud instance to explore its catalogs and workbooks.",
+        "whyItMatters": "For an enterprise moving to OCI, this is the semantic layer decision: agents answer from governed business concepts, not raw tables, and question sets turn evaluation into a repeatable gate instead of anecdotal demos. Registering the finished agent keeps sharing inside the same governance path as every other agent.",
+        "action": "Pick one domain, model its core concepts and relationships as an AIDP ontology, build a 20-question evaluation set with expected answers, and only register the Deep Insights agent in AI Registry once it passes.",
+        "tags": [
+          "AIDP",
+          "Deep Insights",
+          "ontologies",
+          "AI Registry",
+          "agent evaluation"
+        ],
+        "source": {
+          "name": "Oracle Docs — What's New in Oracle AI Data Platform (7 Dec 2026)",
+          "url": "https://docs.oracle.com/en/cloud/paas/ai-data-platform/aidwn/whats-new-oracle-ai-data-platform.pdf",
+          "date": "2026-12-07"
+        },
+        "diagram": {
+          "type": "flow",
+          "title": "Ontology-grounded Deep Insights agent",
+          "caption": "Ontologies enrich the data first; question sets evaluate answers before the agent is registered and shared.",
+          "steps": [
+            {
+              "label": "Enterprise data",
+              "sub": "workspaces"
+            },
+            {
+              "label": "Ontology",
+              "sub": "concepts · relationships"
+            },
+            {
+              "label": "Deep Insights agent",
+              "sub": "grounded answers"
+            },
+            {
+              "label": "Question sets",
+              "sub": "evaluate, then register"
+            }
+          ]
+        }
+      },
+      {
+        "category": "architecture",
+        "title": "Your home region is permanent and masters IAM — choose it before the tenancy exists",
+        "tip": "When you sign up for OCI, Oracle creates your tenancy in one region: the home region, where IAM resources are defined and which is not changeable after the tenancy is provisioned. Users, groups, policies, compartments, dynamic groups, and federation resources can be created and updated only in the home region; IAM then propagates updates to every subscribed region, which can take up to several minutes. Subscribing to a new region enforces your home-region policies there automatically, and region-scoped access must be written explicitly into policies.",
+        "whyItMatters": "This is the one landing-zone decision you cannot revisit without a new tenancy. Architects should treat home-region choice as a sovereignty, latency, and service-availability decision, and design automation so IAM changes always target the home-region endpoint while allowing for propagation delay in runbooks and tests.",
+        "action": "Record your home region and the rationale in your landing-zone decision log; verify your IaC pins IAM resources to the home-region endpoint and that break-glass and policy-change runbooks allow several minutes for propagation.",
+        "tags": [
+          "home region",
+          "IAM",
+          "tenancy",
+          "multi-region",
+          "landing zone"
+        ],
+        "source": {
+          "name": "Oracle Docs — Managing Regions",
+          "url": "https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingregions.htm",
+          "date": "Oracle documentation, accessed December 2026"
+        },
+        "diagram": {
+          "type": "regions",
+          "title": "Home region masters IAM; subscribed regions receive it",
+          "caption": "IAM is authored once, in the home region, and propagates to subscribed regions within minutes.",
+          "entry": "IAM change",
+          "link": "Automatic propagation — allow up to several minutes",
+          "left": {
+            "label": "Home region",
+            "items": [
+              "Users · groups · policies",
+              "Compartments",
+              "Dynamic groups · federation"
+            ]
+          },
+          "right": {
+            "label": "Subscribed region",
+            "items": [
+              "IAM available",
+              "Policies enforced",
+              "Workloads run here"
+            ]
+          }
+        }
+      },
+      {
+        "category": "compute-networking",
+        "title": "FastConnect redundancy is your job: two physical connections, evenly scaled",
+        "tip": "Oracle handles redundancy of its routers in FastConnect locations, but you are responsible for redundancy of the physical connection between your on-premises network and Oracle. Best practice is two physical connections — one per FastConnect location serving the region, or to different physical devices in the same location — each with its own virtual circuit; with FastConnect Direct, use the Device redundancy or Location redundancy options, or set Specify router proximity manually when augmenting an existing connection. Scale both connections' bandwidth evenly using cross-connect groups (LAGs): to always have 20 Gbps through a failure, each redundant connection needs two 10 Gbps cross-connects.",
+        "whyItMatters": "A single FastConnect circuit quietly becomes the enterprise's single point of failure for every migrated workload, and an undersized standby turns failover into a bandwidth incident. Architects should size for the failure case, not the steady state, and verify device/location diversity explicitly rather than assuming two circuits means two paths.",
+        "action": "Audit your FastConnect setup: confirm two physical connections on different Oracle devices or locations, check both are evenly scaled via cross-connect groups, and test traffic over each virtual circuit alone at production load.",
+        "tags": [
+          "FastConnect",
+          "hybrid networking",
+          "redundancy",
+          "BGP",
+          "cross-connect group"
+        ],
+        "source": {
+          "name": "Oracle Docs — FastConnect Redundancy Best Practices",
+          "url": "https://docs.oracle.com/en-us/iaas/Content/Network/Concepts/fastconnectresiliency.htm",
+          "date": "Oracle documentation, accessed December 2026"
+        },
+        "diagram": {
+          "type": "hub",
+          "title": "Redundant FastConnect paths into OCI",
+          "caption": "Two physical connections, two virtual circuits, evenly scaled — diversity of device or location is the point.",
+          "center": {
+            "label": "On-premises network",
+            "sub": "your redundancy responsibility"
+          },
+          "spokes": [
+            {
+              "label": "Connection 1",
+              "sub": "virtual circuit 1"
+            },
+            {
+              "label": "Connection 2",
+              "sub": "virtual circuit 2"
+            },
+            {
+              "label": "Different device",
+              "sub": "or different location"
+            },
+            {
+              "label": "Even bandwidth",
+              "sub": "cross-connect groups (LAG)"
+            }
+          ]
+        }
+      },
+      {
+        "category": "other-services",
+        "title": "Object Storage tiers: the savings are real, and so are the 31- and 90-day minimums",
+        "tip": "OCI Object Storage tiers trade cost against access: Standard is highest-cost with no minimum retention and a 99.9% availability SLA; Infrequent Access is cheaper and immediately available but has a 31-day minimum retention, per-GiB retrieval fees, and a 99% SLA; Archive is lowest-cost with a 90-day minimum, and objects are offline until restored, with restoration taking at most an hour to first byte. A Standard bucket can mix tiers per object and can enable Auto-Tiering to move objects larger than 1 MiB between Standard and Infrequent Access based on access patterns, while a bucket's default tier (Standard or Archive) is fixed at creation.",
+        "whyItMatters": "Migrating backup and log estates to OCI without a tiering policy either overpays in Standard or triggers minimum-retention penalties and restore delays nobody planned for. Architects should map each data class to a tier by access pattern and retention obligation before the first bulk upload, because bucket defaults cannot be changed later.",
+        "action": "Classify your top five buckets by access frequency and retention; enable Auto-Tiering where patterns are unknown, set lifecycle rules for the rest, and document the restore-time expectation for anything sent to Archive.",
+        "tags": [
+          "Object Storage",
+          "Archive",
+          "Infrequent Access",
+          "Auto-Tiering",
+          "lifecycle",
+          "FinOps"
+        ],
+        "source": {
+          "name": "Oracle Docs — Object Storage Storage Tiers",
+          "url": "https://docs.oracle.com/en-us/iaas/Content/Object/Concepts/understandingstoragetiers.htm",
+          "date": "Oracle documentation, accessed December 2026"
+        },
+        "diagram": {
+          "type": "layers",
+          "title": "Object Storage tiers by access pattern",
+          "caption": "Cheaper tiers carry minimum-retention periods; Archive objects must be restored before reading.",
+          "rows": [
+            {
+              "label": "Standard — hot, immediate",
+              "sub": "no minimum · 99.9% SLA"
+            },
+            {
+              "label": "Infrequent Access — cool, immediate",
+              "sub": "31-day minimum · retrieval fee · 99% SLA"
+            },
+            {
+              "label": "Archive — cold, restore first",
+              "sub": "90-day minimum · restore within an hour to first byte"
+            }
+          ]
+        }
+      },
+      {
+        "category": "oci-news",
+        "title": "OCI Control Center can now move committed capacity to production against demand signals",
+        "tip": "Oracle's release notes for 15 December 2026 say OCI Control Center adds two ways to manage capacity against demand signals: you can view committed capacity in holding pools, request movement of all or part of the eligible capacity to your agreed production pool, and track delivery, with movement requests processed asynchronously and verified via the Moved to production quantity and delivered-resource records. Control Center can also send demand-signal updates to an OCI Notifications topic in your tenancy, with recipients managed through the topic's subscriptions.",
+        "whyItMatters": "For enterprises with committed capacity, the gap between 'contracted' and 'usable in production' is where migration waves stall. Treating capacity moves as tracked, notified operations — rather than email threads — gives architects a verifiable signal to plan cutovers against.",
+        "action": "If you hold committed capacity, check your holding pools in Control Center, route demand-signal notifications to an operations topic, and confirm who owns requesting and verifying each move to production.",
+        "tags": [
+          "OCI Control Center",
+          "capacity management",
+          "demand signals",
+          "Notifications"
+        ],
+        "source": {
+          "name": "Oracle Docs — OCI Release Notes: Capacity management updates in OCI Control Center (15 Dec 2026)",
+          "url": "https://docs.oracle.com/en-us/iaas/releasenotes/control-center/capacity-management-updates.htm",
+          "date": "2026-12-15"
+        },
+        "diagram": {
+          "type": "flow",
+          "title": "Committed capacity to production",
+          "caption": "Moves are asynchronous; verify delivery in Control Center, and get demand-signal updates via Notifications.",
+          "steps": [
+            {
+              "label": "Holding pool",
+              "sub": "committed capacity"
+            },
+            {
+              "label": "Movement request",
+              "sub": "all or part, eligible"
+            },
+            {
+              "label": "Production pool",
+              "sub": "agreed destination"
+            },
+            {
+              "label": "Verify delivery",
+              "sub": "Moved to production"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
     "date": "2026-12-21",
     "headline": "Keep agents private, give APIs one name across regions, and price inference by outcome",
     "theme": "Day four of the landing-zone curriculum: Private Agent Factory 26.10 with reviewable Deep NL2SQL, customer-managed cross-region API Gateway recovery, CPU-first inference economics, denser Exadata X11MV consolidation, and expanded Oracle AI Database@Google Cloud management.",
