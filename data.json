@@ -1,5 +1,239 @@
 [
   {
+    "date": "2026-12-23",
+    "headline": "Ship agents from one platform, place each workload by sovereignty, and keep the true client IP through the firewall",
+    "theme": "Day six of the landing-zone curriculum: AIDP Agents are GA with one path from canvas or code to production, OCI deployment models from public region to air-gapped, symmetric hashing for active-active security appliances, staged Vault secret rotation with its handoff gap, and FIFO queues for ordered, deduplicated delivery.",
+    "tips": [
+      {
+        "action": "Take one stalled agent pilot and rebuild it in AIDP: register its tools via MCP, deploy the flow, and verify the /chat endpoint enforces your RBAC/OAuth policy before connecting production data; keep Notebook Assistant (Preview) out of the production path.",
+        "category": "enterprise-ai",
+        "diagram": {
+          "caption": "Canvas and code share tools, MCP connectivity, and deployment; Notebook Assistant is Preview, the rest GA.",
+          "center": {
+            "label": "AIDP Agents (GA)",
+            "sub": "build · deploy · govern"
+          },
+          "spokes": [
+            {
+              "label": "Agent Studio canvas",
+              "sub": "drag-and-drop"
+            },
+            {
+              "label": "Python SDK",
+              "sub": "notebooks, high code"
+            },
+            {
+              "label": "Tools + MCP servers",
+              "sub": "SQL · RAG · HTTP · external"
+            },
+            {
+              "label": "Deploy as web app",
+              "sub": "/chat · RBAC / OAuth"
+            }
+          ],
+          "title": "AIDP Agents: two build paths, one production path",
+          "type": "hub"
+        },
+        "source": {
+          "date": "2026-08-12",
+          "name": "Oracle AI Data Platform Blog — Your Data Already Knows the Answer. Now It Can Act on It.",
+          "url": "https://blogs.oracle.com/ai-data-platform/your-data-already-knows-the-answer-now-it-can-act-on-it"
+        },
+        "tags": [
+          "AIDP",
+          "Agent Studio",
+          "MCP",
+          "A2A",
+          "agent governance",
+          "GA"
+        ],
+        "tip": "Oracle says Agents in Oracle AI Data Platform (AIDP) are generally available, with two build paths — the drag-and-drop Agent Studio canvas and high code via the Python SDK in notebooks — sharing the same tools, MCP connectivity, and path to production. Five tool templates ship out of the box (SQL, RAG, Prompt, Custom Code, and a new HTTP tool for external APIs), remote MCP servers are GA, and multi-agent systems with A2A support let a central agent coordinate others. Any agent flow can be deployed as a web application on scalable AI compute with a /chat endpoint compatible with the OpenAI responses API, authenticated through native AIDP RBAC or OAuth; MLOps is GA, while Notebook Assistant remains Preview.",
+        "title": "AIDP Agents are GA: one platform from prototype to production, canvas or code",
+        "whyItMatters": "Most enterprise agents stall between demo and production on governance, identity, deployment, and data access — not on the model. A single platform next to the data, where analysts and engineers produce the same governed agent underneath, removes the re-platforming step that kills pilots, and RBAC/OAuth invocation keeps security review on controls the organization already trusts."
+      },
+      {
+        "action": "Classify your first migration waves by sovereignty, latency, and disconnection tolerance, map each class to public region, Dedicated Region, Alloy, or Isolated Region, and record which services and SLAs you verified for that model before finalizing the landing zone.",
+        "category": "architecture",
+        "diagram": {
+          "caption": "Placement follows sovereignty, latency, and disconnection constraints — not a single default.",
+          "center": {
+            "label": "OCI deployment model",
+            "sub": "chosen per workload class"
+          },
+          "spokes": [
+            {
+              "label": "Public region",
+              "sub": "default for most workloads"
+            },
+            {
+              "label": "Dedicated Region",
+              "sub": "full region in your DC, from 3 racks"
+            },
+            {
+              "label": "Oracle Alloy",
+              "sub": "partner-operated, own brand"
+            },
+            {
+              "label": "Cloud Isolated Region",
+              "sub": "air-gapped environments"
+            }
+          ],
+          "title": "One OCI, four deployment models",
+          "type": "hub"
+        },
+        "source": {
+          "date": "2026",
+          "name": "Oracle Cloud Infrastructure Blog — Oracle Named a Leader in Two 2026 Gartner Magic Quadrants",
+          "url": "https://blogs.oracle.com/cloud-infrastructure/oci-2026-gartner-magic-quadrant-scps-dhi"
+        },
+        "tags": [
+          "Dedicated Region",
+          "Oracle Alloy",
+          "Isolated Region",
+          "sovereign cloud",
+          "landing zone"
+        ],
+        "tip": "Oracle describes OCI as one cloud deployable across operating models: public regions; OCI Dedicated Region, a full OCI region in the customer's data center with access to more than 200 services starting from a three-rack footprint; Oracle Alloy, where partners operate an OCI-based cloud with more than 200 services under their own brand and commercial model with more control over operations and change management; and OCI Cloud Isolated Region for highly secure, air-gapped environments. The driver is not preference but constraint — sovereignty, regulation, latency, security, and operational requirements decide where infrastructure and data must reside.",
+        "title": "Public region, Dedicated Region, Alloy, or Isolated: place each workload by its constraints",
+        "whyItMatters": "Enterprises rarely have one placement answer: a regulated core, a partner-operated national platform, and a disconnected site can coexist in one architecture if the landing zone is designed per deployment model from the start. Choosing the model per workload class early avoids forcing every workload into a public region — or overpaying for isolation where it buys nothing."
+      },
+      {
+        "action": "In a test hub VCN, put two firewall appliances behind a private transparent-mode NLB, enable symmetric hashing, and verify both directions hit the same appliance, backends log the true client IP, and failover of one appliance does not drop established flows unexpectedly.",
+        "category": "compute-networking",
+        "diagram": {
+          "caption": "Forward and return traffic hash to the same appliance; no source NAT, true client IP preserved.",
+          "steps": [
+            {
+              "label": "Client traffic",
+              "sub": "true source IP"
+            },
+            {
+              "label": "Transparent NLB",
+              "sub": "symmetric hashing"
+            },
+            {
+              "label": "Firewall pool",
+              "sub": "active-active NVAs"
+            },
+            {
+              "label": "Application",
+              "sub": "sees true client IP"
+            },
+            {
+              "label": "Return path",
+              "sub": "same firewall"
+            }
+          ],
+          "title": "Transparent NLB with symmetric hashing",
+          "type": "flow"
+        },
+        "source": {
+          "date": "Oracle blog, accessed December 2026",
+          "name": "Oracle Cloud Infrastructure Blog — Enabling flexible security architectures with symmetric hashing on the OCI network load balancers",
+          "url": "https://blogs.oracle.com/cloud-infrastructure/flexible-security-symmetric-hashing-oci-nlb"
+        },
+        "tags": [
+          "network load balancer",
+          "symmetric hashing",
+          "firewall",
+          "transparent mode",
+          "hub-and-spoke"
+        ],
+        "tip": "OCI flexible network load balancers support symmetric hashing (generally available across all OCI realms): a private NLB in source-and-destination header preservation (transparent) mode acts as a bump-in-the-wire next hop, and symmetric hashing sends forward and return traffic to the same network virtual appliance — firewall, IPS/IDS, or SD-WAN — without source NAT on the appliance. Backends therefore see the true client source IP instead of the firewall's, which the old active-active design sacrificed, while active-standby preserved visibility but capped throughput at one device. Symmetric hashing is disabled by default for backwards compatibility and requires header preservation to be enabled first.",
+        "title": "Symmetric hashing lets firewall pools run active-active without losing the true client IP",
+        "whyItMatters": "At enterprise scale, stateful security appliances must scale horizontally and still produce compliance-grade logs with real source addresses. This design removes the forced choice between throughput and visibility in the hub VCN, and the same pattern covers symmetric SD-WAN egress."
+      },
+      {
+        "action": "Pick one application credential, implement staged rotation with a Function (verify, PENDING, update, promote), add client refresh-and-retry with backoff, and test a new physical connection — not a pooled one — plus a killed-mid-rotation recovery before enabling any schedule.",
+        "category": "other-services",
+        "diagram": {
+          "caption": "PENDING is verified against the target before promotion; clients refresh and retry across the handoff gap.",
+          "steps": [
+            {
+              "label": "Verify",
+              "sub": "current credential works"
+            },
+            {
+              "label": "PENDING version",
+              "sub": "new secret staged in Vault"
+            },
+            {
+              "label": "Update target",
+              "sub": "verify fresh TLS login"
+            },
+            {
+              "label": "Promote CURRENT",
+              "sub": "same secret OCID"
+            },
+            {
+              "label": "App refresh",
+              "sub": "retry with backoff"
+            }
+          ],
+          "title": "Staged secret rotation with Vault and Functions",
+          "type": "flow"
+        },
+        "source": {
+          "date": "December 2026",
+          "name": "Oracle Cloud Infrastructure Blog — Automatic PostgreSQL password rotation with OCI Vault",
+          "url": "https://blogs.oracle.com/cloud-infrastructure/automatic-postgresql-password-rotation-with-oci-vault"
+        },
+        "tags": [
+          "OCI Vault",
+          "Secret Management",
+          "credential rotation",
+          "OCI Functions",
+          "PostgreSQL"
+        ],
+        "tip": "Oracle's PostgreSQL example shows OCI Secret Management invoking an OCI Function to rotate an application password in four stages: verify the recorded credential authenticates, save the new credential in Vault as PENDING while CURRENT still holds the old one, update the target system and verify with a fresh TLS connection, then promote the pending version to CURRENT so applications retrieve it under the same secret OCID. Between the target update and promotion, an application fetching CURRENT still gets the old password and new connections can fail, so the application must refresh its cached credential and retry with backoff; an Object Storage recovery journal lets a retried Function resume promotion without changing the password again. The example uses a Resource Manager preview stack — treat it as a pattern to validate, not a turnkey production control.",
+        "title": "Rotate secrets in four staged steps — and design for the handoff gap",
+        "whyItMatters": "Credential rotation is where security policy meets availability: a naive rotate breaks connection pools at scale. Staging PENDING vs CURRENT, verifying before promotion, and journaling recovery turns rotation into an auditable, resumable workflow — the standard architects should require for every application credential in the landing zone."
+      },
+      {
+        "action": "Identify one integration that currently enforces ordering in application code, map its ordering key to a FIFO channel, set the deduplication window to cover your producer retry horizon, and load-test cross-channel parallelism before adopting it.",
+        "category": "oci-news",
+        "diagram": {
+          "caption": "Messages in a channel arrive in acceptance order; retries inside the dedup window add no copy.",
+          "steps": [
+            {
+              "label": "Producers",
+              "sub": "retries possible"
+            },
+            {
+              "label": "Channel key",
+              "sub": "per account / order"
+            },
+            {
+              "label": "FIFO queue",
+              "sub": "order + deduplication"
+            },
+            {
+              "label": "Consumer",
+              "sub": "in-order, idempotent"
+            }
+          ],
+          "title": "FIFO queue delivery per channel",
+          "type": "flow"
+        },
+        "source": {
+          "date": "December 2026",
+          "name": "Oracle Docs — OCI Release Notes: Deliver messages in order with FIFO queues",
+          "url": "https://docs.oracle.com/iaas/releasenotes/queue/fifo-queues.htm"
+        },
+        "tags": [
+          "OCI Queue",
+          "FIFO",
+          "messaging",
+          "deduplication",
+          "integration"
+        ],
+        "tip": "Oracle's December 2026 release notes add first-in, first-out (FIFO) queues to OCI Queue: related messages sent to the same channel are delivered in the order the queue first accepted them, and deduplication prevents a retry from adding another copy of a message within the configured deduplication window. That gives ordered, retry-safe delivery for workflows where sequence matters — for example per-account or per-order event streams — without building ordering and dedup logic into every consumer.",
+        "title": "OCI Queue adds FIFO queues: ordered delivery per channel, with deduplication",
+        "whyItMatters": "Migration-era integrations often depend on ordering guarantees that standard queues do not promise, and producer retries are a fact of life. Channel-scoped ordering plus a deduplication window lets architects keep parallelism across channels while serializing only what must be serial — but consumers should still be idempotent beyond the dedup window."
+      }
+    ]
+  },
+  {
     "date": "2026-12-22",
     "headline": "Ground agents in ontologies, choose the home region like it is permanent — because it is — and move committed capacity before you need it",
     "theme": "Day five of the landing-zone curriculum: AIDP Deep Insights agents over enriched ontologies, the unchangeable home region that masters IAM, FastConnect redundancy you own, Object Storage tier economics with minimum-retention traps, and OCI Control Center capacity moves against demand signals.",
