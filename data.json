@@ -1,5 +1,228 @@
 [
   {
+    "date": "2026-12-24",
+    "headline": "Run Agent Factory like a platform, prepare DR before the plan, and check the region list before you design around a feature",
+    "theme": "Day seven of the landing-zone curriculum: Kubernetes-operated Private Agent Factory, Full Stack DR prerequisites that constrain design, category-based Network Firewall URL profiles in three regions, Resource Analytics 2.10 for tenancy inventory, and Console AI reaching 40 regions.",
+    "tips": [
+      {
+        "category": "enterprise-ai",
+        "title": "Private Agent Factory on Kubernetes: replicas are easy, shared storage and the database decide HA",
+        "tip": "Oracle AI Database Operator for Kubernetes 2.3.0 adds an AgentFactory custom resource for Private Agent Factory 26.10: you declare the runtime image, replicas, database connectivity, storage, and service exposure, and the controller reconciles the deployment and reports status. Scaling beyond one replica requires a shared ReadWriteMany volume for /mount — for example OCI File Storage on OKE — and rolling image updates need capacity and shared-storage access for the extra pod. Oracle is explicit that high availability also depends on where replicas run and on the availability of the shared storage, service endpoint, and backing Oracle Database; credentials and wallets belong in Kubernetes Secrets, with TLS and a public or private load balancer chosen deliberately.",
+        "whyItMatters": "Enterprises standardizing agents on Kubernetes get declarative operations, but the failure domains move rather than disappear: shared storage, the database, and the endpoint become the HA design. Architects should treat Agent Factory as a tier-1 platform service with the same placement, rollout, and secret-management standards as any other production workload.",
+        "action": "For your first Agent Factory deployment, write the HA checklist before applying the manifest: replica placement, ReadWriteMany storage, database availability, load-balancer/TLS choice, Secrets handling, and headroom for one extra pod during rolling updates — then pin the 26.10 image tag across environments.",
+        "tags": [
+          "Private Agent Factory",
+          "OraOperator",
+          "Kubernetes",
+          "OKE",
+          "high availability",
+          "AgentFactory"
+        ],
+        "source": {
+          "name": "Oracle Database Blog — Private AI Agents, End to End: Oracle Private Agent Factory",
+          "url": "https://blogs.oracle.com/database/private-ai-agents-end-to-end-new-ways-to-get-deploy-and-scale-oracle-private-agent-factory",
+          "date": "2026-12-09"
+        },
+        "diagram": {
+          "type": "hub",
+          "title": "AgentFactory custom resource and its dependencies",
+          "caption": "The operator reconciles replicas; shared storage, database, and endpoint availability bound the HA you actually get.",
+          "center": {
+            "label": "AgentFactory resource",
+            "sub": "image · replicas · connectivity · exposure"
+          },
+          "spokes": [
+            {
+              "label": "Replicas",
+              "sub": "rolling updates, extra pod"
+            },
+            {
+              "label": "Shared RWX volume",
+              "sub": "/mount · e.g. OCI File Storage"
+            },
+            {
+              "label": "Oracle AI Database",
+              "sub": "agents, knowledge, memory"
+            },
+            {
+              "label": "Endpoint + Secrets",
+              "sub": "LB choice · TLS · wallets"
+            }
+          ]
+        }
+      },
+      {
+        "category": "architecture",
+        "title": "Full Stack DR is won in the prerequisites: log buckets, one-to-one replication, cross-region standbys",
+        "tip": "OCI Full Stack Disaster Recovery groups an application stack's components and dependencies into DR configurations with automated, testable migration workflows, and Oracle recommends cross-region configurations for region-wide outage protection. The constraints are in the preparation: operation logs need a dedicated Standard-tier Object Storage bucket per DR protection group (no replication, retention policies, or unrelated data); Object Storage replication is one policy per source to one destination, and the destination becomes read-only; Autonomous Database Serverless requires a cross-region Autonomous Data Guard standby — same-region peers are not supported — and Base/Exadata databases support only one Data Guard standby for Full Stack DR.",
+        "whyItMatters": "These prerequisites shape bucket naming, replication topology, and database standby strategy long before a failover plan exists. Discovering them during a DR project forces redesign of storage and database layouts that a landing-zone standard could have settled up front.",
+        "action": "Add three checks to your landing-zone standard: a dedicated log bucket per DR protection group, an inventory of buckets that will need one-to-one cross-region replication, and confirmation that every in-scope database has (or can get) its standby in the intended recovery region.",
+        "tags": [
+          "Full Stack DR",
+          "multi-region",
+          "disaster recovery",
+          "Object Storage replication",
+          "Autonomous Data Guard",
+          "landing zone"
+        ],
+        "source": {
+          "name": "Oracle Docs — Get Started with Full Stack Disaster Recovery",
+          "url": "https://docs.oracle.com/en-us/iaas/disaster-recovery/doc/get-started-with-full-stack-disaster-recovery.html",
+          "date": "Oracle documentation, accessed December 2026"
+        },
+        "diagram": {
+          "type": "regions",
+          "title": "Full Stack DR prerequisites across regions",
+          "caption": "Cross-region is recommended; log buckets, replication shape, and standby placement are decided in preparation.",
+          "entry": "DR protection group",
+          "link": "Automated, testable migration workflows",
+          "left": {
+            "label": "Primary region",
+            "items": [
+              "App stack + dependencies",
+              "Source buckets",
+              "Primary database"
+            ]
+          },
+          "right": {
+            "label": "Recovery region",
+            "items": [
+              "Read-only replica buckets",
+              "Cross-region standby",
+              "Dedicated log bucket"
+            ]
+          }
+        }
+      },
+      {
+        "category": "compute-networking",
+        "title": "Network Firewall URL profiles: ALLOW, ALERT, or BLOCK by category — in three regions so far",
+        "tip": "OCI Network Firewall now supports URL filtering profiles built from predefined URL categories or custom URL lists, created via CLI or API and attached to a security rule in the same firewall policy. The action semantics matter: ALLOW permits matching traffic without URL filtering logs, ALERT permits and logs, and BLOCK denies and logs — while traffic logging is configured separately. Predefined categories can also condition decryption rules, deciding which traffic is decrypted or excluded. Availability is currently limited to Canada Southeast (Toronto), US Midwest (Chicago), and Germany Central (Frankfurt), so do not write it into a global network standard yet.",
+        "whyItMatters": "Category-based egress control is how enterprises govern SaaS and internet access at scale without maintaining endless FQDN lists, and ALERT mode lets you measure before you block. The three-region limit is the architect's caveat: pilot where it exists, keep the portable design elsewhere, and decide decryption exclusions with privacy and compliance owners.",
+        "action": "If you run Network Firewall in Toronto, Chicago, or Frankfurt, pilot one URL profile in ALERT mode on a nonproduction egress path, review the logs with security, and only then promote categories to BLOCK; record the region limit in your network standard.",
+        "tags": [
+          "Network Firewall",
+          "URL filtering",
+          "egress control",
+          "decryption",
+          "regional availability"
+        ],
+        "source": {
+          "name": "Oracle Docs — Advanced URL Filtering for Network Firewall (release note)",
+          "url": "https://docs.oracle.com/iaas/releasenotes/network-firewall/advanced-url-filtering.htm",
+          "date": "December 2026"
+        },
+        "diagram": {
+          "type": "flow",
+          "title": "URL filtering profile actions",
+          "caption": "ALERT is the measure-first mode; traffic logging is separate, and availability is three regions today.",
+          "steps": [
+            {
+              "label": "URL profile",
+              "sub": "categories or custom lists"
+            },
+            {
+              "label": "Security rule",
+              "sub": "same firewall policy"
+            },
+            {
+              "label": "ALLOW / ALERT / BLOCK",
+              "sub": "log behavior differs"
+            },
+            {
+              "label": "Decryption rules",
+              "sub": "categories can exclude"
+            }
+          ]
+        }
+      },
+      {
+        "category": "other-services",
+        "title": "Resource Analytics 2.10: query the tenancy you actually have, including migrations and limits",
+        "tip": "Resource Analytics release 2.10 (18 December 2026) expands its Autonomous Data Warehouse resource coverage across migration, compute, database, networking, and AI services, adding Cloud Migrations assets/plans/replication schedules, NoSQL Database inventory, Cloud Advisor profiles, and richer detail for compute hosts and dedicated VM hosts, Data Guard associations, identity policy statements (one row per statement), service limit increase requests, and CPE inventory by region. OAC subject areas grow in parallel with resource counts and service attributes for Cloud Bridge, Cloud Migrations, Database Recovery, NoSQL, Notifications, Object Storage, and VCN CPE.",
+        "whyItMatters": "Landing-zone governance needs an inventory that can be queried, not screenshots: which migrations are in flight, which policies say what, where limit requests stall, and what CPEs exist per region. Feeding that into ADW/OAC lets architects and FinOps teams audit the estate with SQL instead of console archaeology.",
+        "action": "Pick three governance questions — open limit requests by age, policy statements touching production compartments, migration assets without a target — and answer them from Resource Analytics 2.10 views; schedule the queries as a weekly tenancy report.",
+        "tags": [
+          "Resource Analytics",
+          "governance",
+          "inventory",
+          "Cloud Migrations",
+          "limits",
+          "OAC"
+        ],
+        "source": {
+          "name": "Oracle Docs — Resource Analytics, December 2026 (release 2.10)",
+          "url": "https://docs.oracle.com/iaas/releasenotes/resource-analytics/resource-analytics-v2-10.htm",
+          "date": "2026-12-18"
+        },
+        "diagram": {
+          "type": "hub",
+          "title": "Resource Analytics 2.10 coverage",
+          "caption": "Tenancy resources land in ADW views and OAC subject areas for queryable governance.",
+          "center": {
+            "label": "Resource Analytics 2.10",
+            "sub": "ADW views · OAC subject areas"
+          },
+          "spokes": [
+            {
+              "label": "Cloud Migrations",
+              "sub": "assets · plans · schedules"
+            },
+            {
+              "label": "Identity + limits",
+              "sub": "policy statements · requests"
+            },
+            {
+              "label": "Compute + database",
+              "sub": "hosts · Data Guard · capacity"
+            },
+            {
+              "label": "Networking",
+              "sub": "CPE by region · WAF"
+            }
+          ]
+        }
+      },
+      {
+        "category": "oci-news",
+        "title": "Console AI reaches 40 regions — eligibility still runs through home or subscribed region",
+        "tip": "Oracle expanded Console AI availability by 32 regions on 9 December 2026, bringing the total to 40, including Frankfurt, London, Zurich, Tokyo, Sydney, Toronto, and both Singapore regions. The eligibility rule is unchanged: commercial OCI customers with native access to Console AI can use it when their tenancy's home region is on the list or the tenancy is subscribed to a listed region, and Oracle notes you can subscribe to a supported region if your home region is not covered. This is an availability expansion of an existing console assistant, not a new feature announcement.",
+        "whyItMatters": "For platform teams standardizing operations across regions, assistant availability affects training, runbooks, and support expectations — but subscribing to a region solely for a console feature is a governance decision with cost, data-residency, and access implications. Check the list against your home and subscribed regions before promising it to operators.",
+        "action": "Check your tenancy's home and subscribed regions against Oracle's 40-region Console AI list; if you would need a new subscription to use it, route that through your region-subscription approval process rather than enabling it ad hoc.",
+        "tags": [
+          "Console AI",
+          "regions",
+          "tenancy",
+          "operations",
+          "availability"
+        ],
+        "source": {
+          "name": "Oracle Docs — Console AI Availability in 32 Additional Regions",
+          "url": "https://docs.oracle.com/iaas/releasenotes/console/consoleai-availability-dec-2026.htm",
+          "date": "2026-12-09"
+        },
+        "diagram": {
+          "type": "scale",
+          "title": "Console AI regional availability",
+          "caption": "40 regions after the 9 December expansion; home or subscribed region decides eligibility.",
+          "bars": [
+            {
+              "label": "Before December expansion",
+              "value": 8,
+              "display": "8 regions (October 2026 list)"
+            },
+            {
+              "label": "After 9 December 2026",
+              "value": 40,
+              "display": "40 regions total"
+            }
+          ],
+          "gate": "Commercial customers with native access · home or subscribed region must be listed"
+        }
+      }
+    ]
+  },
+  {
     "date": "2026-12-23",
     "headline": "Ship agents from one platform, place each workload by sovereignty, and keep the true client IP through the firewall",
     "theme": "Day six of the landing-zone curriculum: AIDP Agents are GA with one path from canvas or code to production, OCI deployment models from public region to air-gapped, symmetric hashing for active-active security appliances, staged Vault secret rotation with its handoff gap, and FIFO queues for ordered, deduplicated delivery.",
